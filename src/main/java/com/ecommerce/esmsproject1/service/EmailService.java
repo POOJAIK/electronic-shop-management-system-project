@@ -39,6 +39,7 @@ public class EmailService {
                  " Email   : " + toEmail + "\n" +
                  " Username: " + userName + "\n" +
                  " You can now login at: http://localhost:8080/login\n\n" +
+                 "Email      : " + toEmail + "\n\n" +
                  " Thank you for joining us! \n\n" +
                  " Team ESMS"
         );

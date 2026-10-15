@@ -23,6 +23,19 @@ function togglePassword() {
         eye.textContent = "👁️";
     }
 }
+
+function toggleLoginPassword() {
+    const input = document.getElementById('loginPassword');
+    const eye = document.getElementById('loginEye');
+
+    if (input.type === 'password') {
+        input.type  = 'text';
+        eye.textContent = '🙈';
+    } else {
+        input.type = 'password';
+        eye.textContent = '👁️';
+    }
+}
 //Live Password Rules Check
 function checkPassword(value) {
     const check = (id, condition, text) => {

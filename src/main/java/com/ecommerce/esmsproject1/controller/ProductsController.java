@@ -39,7 +39,7 @@ public class ProductsController {
 
         //category filter with pagination
         if (category != null && !category.isEmpty()) {
-            productPage = productsRepository.findByCategory(category, pageable);
+            productPage = productsRepository.findByCategoryIgnoreCase(category, pageable);
         } else {
             productPage = productsRepository.findAll(pageable);
         }
