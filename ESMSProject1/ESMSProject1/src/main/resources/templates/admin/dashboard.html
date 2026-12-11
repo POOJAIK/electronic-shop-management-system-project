@@ -2,142 +2,202 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Admin Dashboard - ESMS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ESMS Admin</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"/>
+    <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 
-<div th:replace="~{fragments/navbar :: navbar}"></div>
-
-<div class="container mt-4">
-
-    <h2>Admin Dashboard</h2>
-
-    <!--  stats cards  -->
-    <div class="row mb-4">
-        <div class="col-md-4">
-            <div class="card text-white bg-primary mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Total Products</h5>
-                    <h2 th:text="${totalProducts}">0</h2>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card text-white bg-success mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Total Bills</h5>
-                    <h2 th:text="${totalBills}">0</h2>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card text-white bg-warning mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">Total Revenue</h5>
-                    <h2>₹<span th:text="${totalRevenue}">0</span></h2>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- success/error messages -->
-    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
-    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-
-    <!-- low stock alert  -->
-    <div th:if="${lowStockProducts != null and !lowStockProducts.isEmpty()}"
-         class="alert alert-warning">
-        <strong>⚠ Low Stock Alert!</strong>
-        <ul class="mb-0 mt-2">
-            <li th:each="p : ${lowStockProducts}">
-                <span th:text="${p.name}"></span> -
-                Only <strong th:text="${p.stockQty}"></strong> left!
-            </li>
-        </ul>
-    </div>
-
-    <!-- Products tables -->
-    <h4 class="mb-3">All Products</h4>
-    <a href="/admin/add" class="btn btn-primary mb-3">Add New Product</a>
-
-    <table class="table table-bordered table-hover">
-        <thead class="table-dark">
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Price</th>
-                <th>Stock</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="product : ${products}">
-                <td th:text="${product.id}"></td>
-                <td th:text="${product.name}"></td>
-                <td th:text="${product.description}"></td>
-                <td th:text="${'₹' + #numbers.formatInteger(product.price, 1, 'COMMA')}"></td>
-                <td>
-                    <span th:text="${product.stockQty}"
-                          th:style="${product.stockQty < 5} ? 'color:red; font-weight:bold;' : 'color:green;'">
-                    </span>
-                </td>
-
-                <td>
-                    <a th:href="@{/admin/edit/{id}(id=${product.id})}"
-                    class="btn btn-sm btn-warning">Edit</a>
-                    &nbsp;&nbsp;
-                    <a th:href="@{/admin/delete/{id}(id=${product.id})}"
-                       class="btn btn-sm btn-danger"
-                       onclick="return confirm('Are you sure?')">Delete</a>
-                    &nbsp;&nbsp;
-                    <form th:action="@{/admin/stock/add/{id}(id=${product.id})}"
-                    method="post" class="d-inline" >
-                        <input type="number" name="qty" value="1" min="1"
-                              class="form-control form-control-sm d-inline" style="width:55px"/>
-                        <button type="submit" class="btn btn-sm btn-success"> Add</button>
-                    </form>
-                    &nbsp;&nbsp;
-                    <form th:action="@{/admin/stock/reduce/{id}(id=${product.id})}"
-                          method="post" class="d-inline" >
-                        <input type="number" name="qty" value="1" min="1"
-                              class="form-control form-control-sm d-inline" style="width:55px"/>
-                        <button type="submit" class="btn btn-sm btn-danger"> Reduce</button>
-                    </form>
-                </td>
-            </tr>
-        </tbody>
-    </table>
-<!-- Recent bills -->
-    <h4 class="mt-5 mb-3">Recent Bills</h4>
-    <div th:if="${recentBills.isEmpty()}" class="alert alert-info">
-        Koi bills nahi hai abhi!
-    </div>
-    <table th:if="${!recentBills.isEmpty()}" class="table table-bordered table-hover">
-        <thead class="table-dark">
-        <tr>
-            <th>Bill ID</th>
-            <th>Customer</th>
-            <th>Amount</th>
-            <th>Date</th>
-            <th>Action</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="bill : ${recentBills}">
-            <td th:text="${bill.id}"></td>
-            <td th:text="${bill.customerName}"></td>
-            <td>₹<span th:text="${bill.totalAmount}"></span></td>
-            <td th:text="${bill.createdAt}"></td>
-            <td>
-                <a th:href="@{/admin/billing/view/{id}(id=${bill.id})}"
-                   class="btn btn-sm btn-info">View</a>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+<!-- Sidebar -->
+<div class="sidebar">
+    <a href="/" class="sidebar-logo">E<span>S</span>MS</a>
+    <nav>
+        <a href="/admin" class="nav-link-item active">
+            <i class="dashboard"></i> Dashboard
+        </a>
+        <a href="/admin/products" class="nav-link-item">
+            <i class="product1"></i> Products
+        </a>
+        <a href="/admin/billing" class="nav-link-item">
+            <i class="bill1"></i> Bills
+        </a>
+        <a href="/admin/billing/create" class="nav-link-item">
+            <i class="bill2"></i> New Bill
+        </a>
+        <a href="/products" class="nav-link-item">
+            <i class="product2"></i> Shop
+        </a>
+        <a href="/logout" class="nav-link-item">
+            <i class="logout"></i> Logout
+        </a>
+    </nav>
 </div>
+
+<!-- Main  Content -->
+
+<div class="main-content">
+
+    <!-- Page Top -->
+    <div class="page-top">
+        <div>
+            <h4 class="page-title"> Admin Dashboard</h4>
+            <p class="page-subtitle">Welcome back! Here's what's happening.</p>
+        </div>
+        <a href="/admin/billing/create" class="btn1">
+            <i class="page2"></i> New Bill
+        </a>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alertsuccess1" th:if="${success}">
+        ✅ <span th:text="${success}"></span>
+    </div>
+    <div class="alertserror1" th:if="${error}">
+        ❌ <span th:text="${error}"></span>
+    </div>
+
+   <!-- Stat cards -->
+    <div class="rows-1">
+        <div class="col-1">
+            <div class="stat-card">
+                <div class="stat-icon1">📦</div>
+                <div class="stat-value1" th:text="${totalProducts}">0</div>
+                <div class="stat-label">Total Products</div>
+            </div>
+        </div>
+        <div class="col-1">
+            <div class="stat-card">
+                <div class="stat-icon1">🧾</div>
+                <div class="stat-value1" th:text="${totalBills}">0</div>
+                <div class="stat-label">Total Bills</div>
+            </div>
+        </div>
+        <div class="col-1">
+            <div class="stat-card">
+                <div class="stat-icon1">💰</div>
+                <div class="stat-value1">
+                    ₹<span th:text="${#numbers.formatDecimal(totalRevenue,1,'COMMA',0,'POINT')}">0</span></div>
+            </div>
+            <div class="stat-label">Total Revenue </div>
+        </div>
+    </div>
+
+    <!--Low Stock Alert -->
+
+    <div class="alerts-warning-customer" th:if="${!lowStockProducts.isEmpty()}">
+        <strong style="color:#fbbf24;">⚠️ Low Stock Alert!</strong>
+        <span style="color:rgba(255,255,255,0.6); font-size:13px; margin-left:8px;">
+            <span th:text="${lowStockProducts.size()}"></span> product(s) low
+        </span>
+        <div class="alerts-warning-customer2">
+            <span th:each="product : ${lowStockProducts}"
+                  style="background:rgba(239,68,68,0.2); color:#f87171;
+                         padding:3px 10px; border-radius:20px; font-size:12px; margin-right:6px;"
+                  th:text="${product.name + ' ( ' + product.stockQty + ')'}">
+            </span>
+        </div>
+    </div>
+
+    <!-- Tables Row -->
+    <div class="rows2">
+
+    <!-- Recent products -->
+        <div class="colum2">
+            <div class="section-card1">
+                <div class="section-header">
+                    <h6 class="section-title"> Recent Products</h6>
+                    <a href="/admin/products" class="btn2"
+                        style="font-size:12px; padding:6px 14px;">
+                        View All →
+                    </a>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="product : ${products}">
+                            <td>
+                                <span style="font-weight:600"
+                                        th:text="${product.name}">
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge-category"
+                                      th:text="${product.category != null
+                                      ? product.category : 'N/A'}">
+                                </span>
+                            </td>
+                            <td>
+                                <span class="price-text">
+                                   ₹<span th:text="${#numbers.formatDecimal(
+                                           product.price,1,'COMMA', 0, 'POINT')}">
+                                   </span>
+                                </span>
+                            </td>
+                            <td>
+                                <span th:class="${product.stockQty < 5
+                                                ? 'stock-low' : ' stock-ok'}"
+                                       th:text="${product.stockQty}">
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!--Recent Bills -->
+        <div class="colum3">
+            <div class="section-card1">
+                <div class="section-header">
+                    <h6 style="margin:0; font-weight:700;">Recent Bills</h6>
+                    <a href="/admin/billing" class="btn2" style="font-size:12px; padding:6px 14px;">
+                        View All
+                    </a>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="bill : ${recentBills}">
+                            <td style="color:rgba(255,255,255,0.4);"
+                                th:text="${bill.id}"></td>
+                                <td style="font-weight:600;"
+                                      th:text="${bill.customerName}"></td>
+                            <td>
+                                <span class="revenue-text">
+                                    ₹<span th:text="${#numbers.formatDecimal(
+                                           bill.totalAmount,1,'COMMA',0,'POINT')}">
+                                    </span>
+                                </span>
+                            </td>
+                            <td style="color:rgba(255,255,255,0.5); font-size:12px;">
+                                <span th:text="${#temporals.format(
+                                      bill.createdAt,'dd MMM yyyy')}">
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

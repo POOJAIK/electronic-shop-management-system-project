@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Products - ESMS Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+    <a href="/" class="sidebar-logo">E<span>S</span>MS</a>
+    <nav>
+        <a href="/admin" class="nav-link-item active">
+            <i class="dashboard"></i> Dashboard
+        </a>
+        <a href="/admin/products" class="nav-link-item">
+            <i class="product1"></i> Products
+        </a>
+        <a href="/admin/billing" class="nav-link-item">
+            <i class="bill1"></i> Bills
+        </a>
+        <a href="/admin/billing/create" class="nav-link-item">
+            <i class="bill2"></i> New Bill
+        </a>
+        <a href="/products" class="nav-link-item">
+            <i class="product2"></i> Shop
+        </a>
+        <a href="/logout" class="nav-link-item">
+            <i class="logout"></i> Logout
+        </a>
+    </nav>
+</div>
+<!-- Main Content -->
+<div class="main-content">
+     <div class="page-top">
+         <div>
+             <h4 class="page-title">All Products</h4>
+             <p class="page-subtitle">Manage your product inventory</p>
+         </div>
+         <a href="/admin/add" class="btn1">
+             <i class="add-new-product1"></i> Add Product
+         </a>
+     </div>
+<!--    Alerts -->
+    <div class="alert-success-custom" th:if="${success}">
+        ✅ <span th:text="${success}"></span>
+    </div>
+    <div class="alert=error-custom" th:if="${error}">
+        ❌ <span th:text="${error}"></span>
+    </div>
+
+    <div class="section-card">
+        <table class="admin-table">
+            <thead>
+                  <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Category</th>
+                      <th>Price</th>
+                      <th>Stock</th>
+                      <th>Actions</th>
+                  </tr>
+            </thead>
+            <tbody>
+                <tr th:each="product : ${products}">
+                     <td style="color: rgba(255,255,255,0.4);)">
+                         #<span th:text="${product.id}"></span>
+                     </td>
+                    <td>
+                        <div style="font-weight: 600;"
+                             th:text="${product.Name}"></div>
+                        <div style="color:rgba(255,255,255,0.4); font-size: 12px;"
+                             th:text="${product.description}">
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge-category"
+                               th:text="${product.category != null
+                                         ? product.category : 'N/A'}">
+                        </span>
+                    </td>
+                    <td>
+                        <span th:class="price-text">
+                            ₹<span th:text="${#numbers.formatDecimal(
+                                    product.price,1,'COMMA',0,'POINT')}">
+                             </span>
+                        </span>
+                    </td>
+                    <td>
+                        <span th:class="${product.stockQty < 5
+                                         ? 'stock-low' : 'stock-ok'}"
+                               th:text="${product.stockQty}">
+                        </span>
+                    </td>
+                    <td>
+                        <div class="edit1">
+                           <!-- Edit -->
+                            <a th:href="@{/admin/edit/{id}(id=${product.id})}"
+                                class="btn-edit">
+                                <i class="edit1"></i> Edit
+                            </a>
+                            <!-- Delete -->
+                            <a th:href="@{/admin/delete/{id}(id=${product.id})}"
+                                 class="btn-delete"
+                                 onclick="return confirm('Are you sure?')">
+                                 <i class="delete1"></i> Delete
+                            </a>
+                            <!-- Add Stock -->
+                            <form th:action="@{/admin/stock/add/{id}(id=${product.id})}"
+                                    method="post" class="form-inline">
+                                <input type="number" name="quantity"
+                                       value="1" min="1" max="10"
+                                       class="stock-input"/>
+                                <button type="submit" class="btn-submit">
+                                    + Add
+                                </button>
+                            </form>
+                            <!-- Reduce stock -->
+                            <form th:action="@{/admin/stock/reduce/{id}(id=${product.id})}"
+                                  method="post" class="form-inline">
+                                <input type="number" name="quantity"
+                                       value="1" min="1" max="10"
+                                       class="stock-input"/>
+                                <button type="submit" class="btn-submit">
+                                    - Reduce
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

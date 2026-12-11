@@ -8,3 +8,6 @@ ESMSProject1/ESMSProject1/src/main/resources/application-ex.properties
 
 #Ignore build files
 target/
+
+application.properties
+application-local.properties

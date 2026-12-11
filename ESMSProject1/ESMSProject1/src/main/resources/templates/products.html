@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:border="http://www.w3.org/1999/xhtml"
+      xmlns:color="http://www.w3.org/1999/xhtml" xmlns:padding="http://www.w3.org/1999/xhtml"
+      xmlns:border-radius="http://www.w3.org/1999/xhtml" xmlns:cursor="http://www.w3.org/1999/xhtml"
+      xmlns:font-size="http://www.w3.org/1999/xhtml">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,23 +32,41 @@
                 id="search-bar"
                 placeholder="Search Products...."/>
     </div>
-    <div class="filter-btns">
-        <button class="filter-btn active"
-                data-filter="all">All</button>
-        <button class="filter-btn"
-                data-filter="laptop">Laptop</button>
-        <button class="filter-btn"
-                data-filter="mobile">Mobile</button>
-        <button class="filter-btn"
-                data-filter="headphone">Headphone</button>
-    </div>
+<!--    <div class="filter-btns">-->
+<!--        <button class="filter-btn active"-->
+<!--                data-filter="all">All</button>-->
+<!--        <button class="filter-btn"-->
+<!--                data-filter="laptop">Laptop</button>-->
+<!--        <button class="filter-btn"-->
+<!--                data-filter="mobile">Mobile</button>-->
+<!--        <button class="filter-btn"-->
+<!--                data-filter="headphone">Headphone</button>-->
+<!--    </div>-->
+
+    <select id="category-select"
+              onchange="filterCategory(this.value)"
+              style="background:#1a1a2e";
+                    color:white;
+                    border:1px solid #a855f7;
+                    padding:8px 16px;
+                    border-radius:8px;
+                    cursor:pointer;
+                    font-size:14px;>
+        <option value=" ">Select Category</option>
+        <option value="Laptop">💻 Laptop</option>
+        <option value="Mobile">📱 Mobile</option>
+        <option value="Headphone">🎧 Headphone</option>
+        <option value="TV">📺 TV</option>
+        <option value="Camera">📷 Camera</option>
+        <option value="Tablet">📟 Tablet</option>
+    </select>
 </section>
 
 <!--Products Grid -->
 <section class="products-container">
 
 <!--    koi product nahi hai -->
-    <div th:if="${productsList == null or #lists.isEmpty(productsList)}"
+    <div th:if="${products == null or #lists.isEmpty(products)}"
          class="no-products">
         <p> 😕 No Products Available! </p>
     </div>
@@ -53,7 +74,7 @@
 <!--    Products List -->
     <div class="products-grid" id="productsGrid">
         <div class="product-card"
-             th:each="product : ${productsList}"
+             th:each="product : ${products}"
              th:attr="data-name=${product.name},
                       data-category=${product.category}">
 <!--       products images     -->
@@ -134,5 +155,22 @@
 
 <!-- js file -->
 <script th:src="@{/js/products.js}"></script>
+<script>
+    function filterCategory(category) {
+        if (category === '') {
+            window.location.href = '/products';
+        } else {
+            window.location.href = '/products?category=' + category;
+        }
+    }
+
+    window.onload = function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const category = urlParams.get('category');
+        if (category) {
+            document.getElementById('category-select').value = category;
+        }
+    }
+</script>
 </body>
 </html>

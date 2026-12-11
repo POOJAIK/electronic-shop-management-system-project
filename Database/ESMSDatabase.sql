@@ -8,7 +8,7 @@ select * from Users;
 
 truncate table users;
 
-select * from Products;
+select * from products;
 
 insert into products (id ,description, image_url,name, price)
 values
@@ -89,6 +89,26 @@ select id, name, email, password from users order by id desc limit 5;
 
 select * from password_reset_token;
 
+select name, category from products;
+
+set sql_safe_updates = 0;
+-- Laptop product
+update products set category = 'Laptop' where name = 'Laptop';
+update products set category = 'Laptop' where name = 'Laptop hp';
+
+-- Mobile products
+update products set category = 'Mobile' where name = 'Samsung Galaxy S25 Ultra';
+update products set category = 'Mobile' where name = 'Apple iPhone 17';
+
+-- Headphone products
+ update products set category = 'Headphone' where name = 'Headphone';
+ update products set category = 'Headphone' where name = 'JBL Tune 770NC';
+
+set sql_safe_updates = 1;
+
+
+
+ 
 
 
 

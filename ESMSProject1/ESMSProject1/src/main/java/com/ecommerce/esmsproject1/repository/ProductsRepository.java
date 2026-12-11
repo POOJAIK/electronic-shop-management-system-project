@@ -7,5 +7,5 @@ import org.springframework.data.domain.Pageable;
 
 public interface ProductsRepository extends JpaRepository<Product, Long> {
 
-    Page<Product> findByCategory(String category, Pageable pageable);
+    Page<Product> findByCategoryIgnoreCase(String category, Pageable pageable);
 }

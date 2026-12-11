@@ -114,6 +114,15 @@ public class AdminController {
         return "redirect:/admin";
     }
 
+    @GetMapping("/products")
+    public String showAllProducts(Model model, HttpSession session) {
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("products", productsRepository.findAll());
+        return "admin/products-list";
+
+    }
     //stock add
     @PostMapping("/stock/add/{id}")
     public String addProductToStock(@PathVariable Long id,
