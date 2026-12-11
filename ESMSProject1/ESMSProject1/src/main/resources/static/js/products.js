@@ -15,14 +15,6 @@ const searchInput = document.getElementById('search-bar').addEventListener('inpu
          }
      });
 });
-//        document.querySelectorAll('.product-card').forEach(c => {
-//            console.log(c.getAttribute('data-category'))
-//        })
-
-// ===== FILTER FUNCTIONALITY =====
-// Filter button click hone par products filter karo
-//function filterProducts(category, event) {
-//    console.log("clicked:", category);
 
     // Sabse pehle active class update karo
     document.querySelectorAll('.filter-btn').forEach(btn => {
