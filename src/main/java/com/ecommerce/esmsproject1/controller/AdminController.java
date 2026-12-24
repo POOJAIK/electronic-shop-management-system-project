@@ -114,10 +114,19 @@ public class AdminController {
         return "redirect:/admin";
     }
 
+    @GetMapping("/products")
+    public String showAllProducts(Model model, HttpSession session) {
+        if (session.getAttribute("loggedInUser") == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("products", productsRepository.findAll());
+        return "admin/products-list";
+
+    }
     //stock add
     @PostMapping("/stock/add/{id}")
     public String addProductToStock(@PathVariable Long id,
-                                    @RequestParam int qty,
+                                    @RequestParam(defaultValue = "1") int qty,
                                     HttpSession session, RedirectAttributes ra){
         if(session.getAttribute("loggedInUser") == null) {
             return "redirect:/login";
@@ -125,14 +134,14 @@ public class AdminController {
         Product product1 = productsRepository.findById(id).orElseThrow();
         product1.setStockQty(product1.getStockQty() + qty);
         productsRepository.save(product1);
-        ra.addFlashAttribute("success", "Product has been added successfully");
-        return "redirect:/admin";
+        ra.addAttribute("success", qty + " unit(s) added to " + product1.getName());
+        return "redirect:/admin/products";
     }
 
     //stock reduce
     @PostMapping("/stock/reduce/{id}")
     public String reduceStock(@PathVariable Long id,
-                              @RequestParam int qty,
+                              @RequestParam(defaultValue = "1") int qty,
                               HttpSession session, RedirectAttributes ra){
         if(session.getAttribute("loggedInUser") == null) {
             return "redirect:/login";
@@ -145,7 +154,7 @@ public class AdminController {
         }
         product1.setStockQty(newStockQty);
         productsRepository.save(product1);
-        ra.addFlashAttribute("success", "Stock reduced!");
-        return "redirect:/admin";
+        ra.addFlashAttribute("success", qty +" unit(s) removed from " + product1.getName());
+        return "redirect:/admin/products";
     }
 }

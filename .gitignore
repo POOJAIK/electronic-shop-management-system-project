@@ -4,10 +4,9 @@
 ESMSProject1/ESMSProject1/src/main/resources/application-ex.properties
 
 #Ignore IntelliJ project files
-.idea
-
+.idea/
 #Ignore build files
 target/
-
-application.properties
+uploads/
 application-local.properties
+*.zip

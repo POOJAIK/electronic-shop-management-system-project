@@ -55,6 +55,7 @@ public class AuthController {
         }
 
         //Save user with BCrypt
+        user.setRole("USER");
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
 

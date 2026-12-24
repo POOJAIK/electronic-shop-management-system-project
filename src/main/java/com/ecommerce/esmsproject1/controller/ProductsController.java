@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,14 +28,17 @@ public class ProductsController {
             HttpSession session,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "6") int size,
-            @RequestParam(required = false) String category
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String sort
     ) {
         //session check
         if (session.getAttribute("loggedInUser") == null) {
             return "redirect:/login";
         }
 
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = "new".equals(sort)
+                ? PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"))
+                : PageRequest.of(page, size);
         Page<Product> productPage;
 
         //category filter with pagination

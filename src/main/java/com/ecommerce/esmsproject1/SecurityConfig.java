@@ -20,16 +20,6 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().permitAll()
                 )
-                //customer login page
-//                .formLogin(form -> form
-//                    .loginPage("/login")
-//                        .permitAll()
-//                )
-//                .logout(logout -> logout
-//                        .logoutUrl("/logout")
-//                        .permitAll()
-//                )
-                //formlogin hatao - custom controller use karega
                 .formLogin(form -> form.disable())
                 .logout(logout -> logout.disable()
                 );
