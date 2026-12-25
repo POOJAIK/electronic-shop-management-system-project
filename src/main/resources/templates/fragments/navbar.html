@@ -7,28 +7,28 @@
 <body>
 <!--th:fragment yeh define karta hai fragment ka naam-->
 
-<header th:fragment="navbar">
+<header th:fragment="navbar" style="position: sticky; top: 0; z-index: 1000;">
     <div class="navbar">
-        <h2>Electronic Shop Management system</h2>
+        <h2>Electronic Shop Management System</h2>
         <div class="navbar-links">
             <a href="/">Home</a>
             <a href="/products">Products</a>
 
-        <!-- admin  -->
+        <!-- admin  only -->
             <a href="/admin"
-                th:if="${session.loggedInUser != null}">Admin</a>
+                th:if="${session.loggedInUser?.role == 'ADMIN'}">Admin</a>
             <a href="/admin/billing"
-                th:if="${session.loggedInUser != null}">Billing</a>
+                th:if="${session.loggedInUser?.role == 'ADMIN'}">Billing</a>
 
-        <!-- Login nahi hai toh -->
+        <!-- Logged out -->
             <a href="/signup"
                th:if="${session.loggedInUser == null}">Signup</a>
             <a href="/login"
                th:if="${session.loggedInUser == null}">Login</a>
 
-        <!-- Login hai toh -->
+        <!-- Logged in -->
             <a href="/logout"
-               th:if="${session.loggedInUser != null}">Logout</a>
+               th:if="${session.loggedInUser != null}"> Logout</a>
             <span th:if="${session.loggedInUser != null}"
                   th:text="'Hello,' + ${session.loggedInUser.name}">
             </span>
