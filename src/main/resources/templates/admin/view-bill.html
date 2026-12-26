@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" >
 <head>
     <meta charset="UTF-8">
@@ -82,7 +82,7 @@
             <div class="stat-card">
                 <div class="stat-icon green">📦</div>
                 <div class="stat-value green"
-                     th:text="${bill.item.size()}">
+                     th:text="${bill.items.size()}">
                 </div>
                 <div class="stat-label">Total Items</div>
             </div>
@@ -137,7 +137,7 @@
                               font-weight:800;"
                          class="revenue-text">
                         ₹<span th:text="${#numbers.formatDecimal(
-                               item.price,1,'COMMA',0,'POINT')}">
+                               bill.totalAmount,1,'COMMA',0,'POINT')}">
                         </span>
                     </td>
                 </tr>
