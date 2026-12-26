@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -105,13 +106,14 @@ public class AdminController {
 
     //Delete Product
     @GetMapping("/delete/{id}")
-    public String deleteProduct(@PathVariable Long id, HttpSession session){
-
-        if(session.getAttribute("loggedInUser") == null) {
-            return "redirect:/login";
+    public String deleteProduct(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            productsRepository.deleteById(id);
+            ra.addFlashAttribute("success", "Product deleted");
+        } catch (DataIntegrityViolationException e) {
+            ra.addFlashAttribute("error", "This product is used in a bill, so it cannot be deleted");
         }
-        productsRepository.deleteById(id);
-        return "redirect:/admin";
+        return "redirect:/admin/products";
     }
 
     @GetMapping("/products")
@@ -131,10 +133,14 @@ public class AdminController {
         if(session.getAttribute("loggedInUser") == null) {
             return "redirect:/login";
         }
+        if (qty < 1) {
+            ra.addFlashAttribute("error", "Quantity must be at least 1");
+            return "redirect:/admin/products";
+        }
         Product product1 = productsRepository.findById(id).orElseThrow();
         product1.setStockQty(product1.getStockQty() + qty);
         productsRepository.save(product1);
-        ra.addAttribute("success", qty + " unit(s) added to " + product1.getName());
+        ra.addFlashAttribute("success", qty + " unit(s) added to " + product1.getName());
         return "redirect:/admin/products";
     }
 
@@ -151,6 +157,9 @@ public class AdminController {
         if(newStockQty < 0) {
             ra.addFlashAttribute("error", "Insufficient stock!");
             return "redirect:/admin";
+        }
+        if (qty < 1) {
+            ra.addFlashAttribute("error", "Insufficient stock!");
         }
         product1.setStockQty(newStockQty);
         productsRepository.save(product1);
