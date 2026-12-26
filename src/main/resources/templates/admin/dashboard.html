@@ -58,29 +58,19 @@
         ❌ <span th:text="${error}"></span>
     </div>
 
-   <!-- Stat cards -->
-    <div class="rows-1">
-        <div class="col-1">
-            <div class="stat-card">
-                <div class="stat-icon1">📦</div>
-                <div class="stat-value1" th:text="${totalProducts}">0</div>
-                <div class="stat-label">Total Products</div>
-            </div>
+   <!-- Stat grid -->
+    <div class="stat-grid">
+        <div class="stat-box">📦
+            <h3 th:text="${totalProducts}"></h3>
+            <p>Total Products</p>
         </div>
-        <div class="col-1">
-            <div class="stat-card">
-                <div class="stat-icon1">🧾</div>
-                <div class="stat-value1" th:text="${totalBills}">0</div>
-                <div class="stat-label">Total Bills</div>
-            </div>
+        <div class="stat-box">🧾
+            <h3 th:text="${totalBills}"></h3>
+            <p>Total Bills</p>
         </div>
-        <div class="col-1">
-            <div class="stat-card">
-                <div class="stat-icon1">💰</div>
-                <div class="stat-value1">
-                    ₹<span th:text="${#numbers.formatDecimal(totalRevenue,1,'COMMA',0,'POINT')}">0</span></div>
-            </div>
-            <div class="stat-label">Total Revenue </div>
+        <div class="stat-box">💰
+            <h3>₹<span th:text="${#numbers.formatDecimal(totalRevenue,1, 'COMMA',0,'POINT')}"></span></h3>
+            <p>Total Revenue</p>
         </div>
     </div>
 
