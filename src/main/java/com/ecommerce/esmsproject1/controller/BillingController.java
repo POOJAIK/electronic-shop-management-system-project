@@ -12,7 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Controller
@@ -50,63 +50,73 @@ public class BillingController {
 
     //save bill
     @PostMapping("/save")
+    @Transactional
     public String saveBill(@RequestParam String customerName,
                            @RequestParam List<Long> productIds,
                            @RequestParam List<Integer> quantities,
-                           HttpSession session,
                            RedirectAttributes ra) {
-        if (session.getAttribute("loggedInUser") == null)
-            return "redirect:/login";
-
-//        pehle check karo koi product select hua?
+        String error = null;
         boolean anySelected = false;
-        for(int qty :quantities) {
-            if(qty > 0) {
+
+        if (customerName.isBlank()) {
+            error = "Customer name is required";
+        } else if (productIds.size() != quantities.size()
+                || productIds.stream().distinct().count() != productIds.size()) {
+            error = "Invalid product data";
+        } else {
+            for (int i = 0; i < productIds.size(); i++) {
+                Integer qty = quantities.get(i);
+                if (qty == null || qty < 0) {
+                    error = "Enter a valid quantity";
+                    break;
+                }
+                if (qty == 0) continue;
+
                 anySelected = true;
-                break;
+                Product product = productsRepository.findById(productIds.get(i)).orElseThrow();
+                if (qty > product.getStockQty()) {
+                    error = "Not enough stock for " + product.getName();
+                    break;
+                }
+            }
+            if (error == null && !anySelected) {
+                error = "Select at least one product";
             }
         }
-        //koi product nahi select hua toh bill mat banao
-        if(!anySelected) {
-            ra.addFlashAttribute("error", "koi product select nahi kiya!");
+
+        if (error != null) {
+            ra.addFlashAttribute("error", error);
             return "redirect:/admin/billing/create";
         }
 
-        Bill bill = new Bill();
-        bill.setCustomerName(customerName);
+        //step 2: save
 
-        double total = 0;
+        Bill bill = new Bill();
+        bill.setCustomerName(customerName.trim());
         billRepository.save(bill);
 
+        double total = 0;
         for (int i = 0; i < productIds.size(); i++) {
-            Product product = productsRepository.findById(productIds.get(i)).orElseThrow();
             int qty = quantities.get(i);
+            if (qty == 0) continue;
 
-            if (qty <= 0) continue;
+            Product product = productsRepository.findById(productIds.get(i)).orElseThrow();
+            BillItem item = new BillItem();
+            item.setBill(bill);
+            item.setProduct(product);
+            item.setQuantity(qty);
+            item.setPrice(product.getPrice() * qty);
+            billItemRepository.save(item);
 
-            // stock check karo pahle
-            if(qty > product.getStockQty()) {
-                ra.addFlashAttribute("error", product.getName() + " ka stock kam hai! ");
-                return "redirect:/admin/billing/create";
-            }
-            BillItem billItem = new BillItem();
-            billItem.setBill(bill);
-            billItem.setProduct(product);
-            billItem.setQuantity(qty);
-            billItem.setPrice(product.getPrice() * qty);
-            billItemRepository.save(billItem);
-
-            //stock reduce karo
             product.setStockQty(product.getStockQty() - qty);
             productsRepository.save(product);
-
-            total += product.getPrice() * qty;
+            total += product.getStockQty() * qty;
         }
 
         bill.setTotalAmount(total);
         billRepository.save(bill);
 
-        ra.addFlashAttribute("success", "Bill successfully create ho gaya!");
+        ra.addFlashAttribute("success", "Bill created successfully");
         return "redirect:/admin/billing";
     }
 
