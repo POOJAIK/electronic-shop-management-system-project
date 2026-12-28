@@ -5,6 +5,10 @@
     <title>Create Bill - ESMS Admin</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="/css/admin.css">
+    <style>
+        .admin-table { width: 100%; margin: 16px 0;}
+        .form-control, .form-control:focus, .form-select { background: #22212e; color: #fff; border-color: #3a3950; }
+    </style>
 </head>
 <body>
 <div class="sidebar">
@@ -14,59 +18,70 @@
         <a href="/admin/products" class="nav-link-item">Products</a>
         <a href="/admin/billing" class="nav-link-item">Bills</a>
         <a href="/admin/billing/create" class="nav-link-item active">New Bill</a>
+        <a href="/products" class="nav-link-item">Shop</a>
         <a href="/logout" class="nav-link-item">Logout</a>
     </nav>
 </div>
-    <div class="main-container">
+
+    <div class="main-content">
         <h4 class="page-title">Create New Bill</h4>
         <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-        <div class="section-card" style="color:#fff;">
-    <form action="/admin/billing/save" method="post">
 
-        <!-- Customer Name -->
-        <div class="mb-3">
-            <label class="form-label">Customer Name</label>
-            <input type="text" name="customerName" class="form-control"
-                   placeholder="Enter customer name" required/>
+        <div class="section-card p-4" style="color:#fff;">
+            <form th:action="@{/admin/billing/save}" method="post">
+                <label class="form-label">Customer Name</label>
+                <input type="text" name="customerName" class="form-control" required/>
+
+                <label class="form-label">Payment Method</label>
+                <select name="paymentMethod" class="form-control" required>
+                    <option value="">Select Payment Method</option>
+                    <option value="CASH">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="NETBANKING">Net Banking</option>
+                </select>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="product : ${products}">
+                            <td>
+                                <span th:text="${product.name}"></span>
+                                <input type="hidden" name="productIds" th:value="${product.id}"/>
+                            </td>
+                            <td th:text="${'₹' + #numbers.formatInteger(product.price, 1, 'COMMA')}"></td>
+                            <td th:text="${product.stockQty}"></td>
+                            <td>
+                                <input type="number" name="quantities" value="0" min="0"
+                                       th:max="${product.stockQty}" th:attr="data-price=${product.price}"
+                                       class="form-control" style="width:90px">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h5 class="text-end">Total: ₹<span id="total">0</span></h5>
+                <button type="submit" class="btn btn-primary">Save Bill</button>
+                <a href="/admin/billing" class="btn btn-secondary">Cancel</a>
+            </form>
         </div>
-
-        <!-- Products table-->
-        <h5 class="mb-3">Select Products</h5>
-        <table class="admin-table">
-            <thead class="table-dark">
-                <tr>
-                    <th>Product</th>
-                    <th>Price</th>
-                    <th>Available Stock</th>
-                    <th>Quantity</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="product : ${products}">
-                    <td>
-                        <span th:text="${product.name}"></span>
-                        <input type="hidden" name="productIds" th:value="${product.id}"/>
-                    </td>
-                    <td th:text="${'₹' + #numbers.formatInteger(product.price, 1, 'COMMA')}"></td>
-                    <td>
-                        <span th:text="${product.stockQty}"
-                              th:style="${product.stockQty < 5} ? 'color:red; font-weight:bold;' : 'color:green;'">
-                        </span>
-                    </td>
-                    <td>
-                        <input type="number" name="quantities" value="0" min="0"
-                               th:max="${product.stockQty}"
-                               class="form-control form-contol-sm" style="width:80px"/>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-
-        <!--Buttons -->
-        <button type="submit" class="btn btn-primary">Save Bill</button>
-        <a href="/admin/billing" class="btn btn-secondary">Cancel</a>
-    </form>
-</div>
     </div>
+
+    <script>
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll('input[name="quantities"]').forEach(input => {
+          total += Number(input.value) * Number(input.dataset.price);
+        });
+        document.getElementById('total').textContent = total.toLocalString('en-IN');
+    }
+    document.addEventListener('input', updateTotal);
+    updateTotal();
+    </script>
 </body>
 </html>
