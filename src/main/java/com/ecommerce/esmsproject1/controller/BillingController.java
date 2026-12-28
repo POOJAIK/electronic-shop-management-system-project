@@ -54,6 +54,7 @@ public class BillingController {
     public String saveBill(@RequestParam String customerName,
                            @RequestParam List<Long> productIds,
                            @RequestParam List<Integer> quantities,
+                           @RequestParam String paymentMethod,
                            RedirectAttributes ra) {
         String error = null;
         boolean anySelected = false;
@@ -84,6 +85,10 @@ public class BillingController {
             }
         }
 
+        if (!List.of("CASH", "UPI", "NETBANKING").contains(paymentMethod)) {
+            error = "Select a valid payment method";
+        }
+
         if (error != null) {
             ra.addFlashAttribute("error", error);
             return "redirect:/admin/billing/create";
@@ -93,24 +98,29 @@ public class BillingController {
 
         Bill bill = new Bill();
         bill.setCustomerName(customerName.trim());
-        billRepository.save(bill);
+        bill.setPaymentMethod(paymentMethod);
 
+        billRepository.save(bill);
         double total = 0;
+
         for (int i = 0; i < productIds.size(); i++) {
             int qty = quantities.get(i);
             if (qty == 0) continue;
 
             Product product = productsRepository.findById(productIds.get(i)).orElseThrow();
+            double lineTotal = product.getPrice() * qty;
+
             BillItem item = new BillItem();
             item.setBill(bill);
             item.setProduct(product);
             item.setQuantity(qty);
-            item.setPrice(product.getPrice() * qty);
+            item.setPrice(lineTotal);
             billItemRepository.save(item);
 
             product.setStockQty(product.getStockQty() - qty);
             productsRepository.save(product);
-            total += product.getStockQty() * qty;
+
+            total += lineTotal;
         }
 
         bill.setTotalAmount(total);

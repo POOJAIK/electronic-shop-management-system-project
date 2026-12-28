@@ -15,6 +15,7 @@ public class Bill {
     private String customerName;
     private double totalAmount;
     private LocalDateTime createdAt;
+    private String paymentMethod;
 
     @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL)
     private List<BillItem> items;
@@ -37,4 +38,7 @@ public class Bill {
 
     public List<BillItem> getItems() {return items;}
     public void setItems(List<BillItem> items) { this.items = items;}
+
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
 }
