@@ -31,6 +31,8 @@
             <form th:action="@{/admin/billing/save}" method="post">
                 <label class="form-label">Customer Name</label>
                 <input type="text" name="customerName" class="form-control" required/>
+                <label class="form-label">Customer Email (Optional)</label>
+                <input type="email" name="customerEmail" class="form-control">
                 <label class="form-label">Payment Method</label>
                 <select name="paymentMethod" class="form-control" required>
                     <option value="">Select Payment Method</option>

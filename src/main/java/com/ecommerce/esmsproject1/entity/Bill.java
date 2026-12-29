@@ -18,6 +18,10 @@ public class Bill {
     private String paymentMethod;
     private String status;
 
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
     @OneToMany(mappedBy = "bill", cascade = CascadeType.ALL)
     private List<BillItem> items;
 
@@ -45,4 +49,7 @@ public class Bill {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public User getUser() { return user; }
+    public void setUser(User user) { this.user = user; }
 }

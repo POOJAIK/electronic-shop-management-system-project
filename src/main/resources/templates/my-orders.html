@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>My Orders</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="container mt-5">
+    <h3>My Orders</h3>
+    <p th:if="${bills.isEmpty()}">No orders yet.</p>
+    <table class="table" th:unless="${bills.isEmpty()}">
+        <tr>
+            <th>Order</th>
+            <th>Total</th>
+            <th>Status</th>
+        </tr>
+        <tr th:each="bill : ${bills}">
+            <td th:text="'#' + ${bill.id}"></td>
+            <td th:text="'₹' + ${#numbers.formatDecimal(bill.totalAmount, 1, 'COMMA', 0, 'POINT')}"></td>
+            <td th:text="${bill.status ?: 'Completed'}"></td>
+            <td><a th:href="@{/my-orders/{id}(id=${bill.id})}">View</a></td>
+        </tr>
+    </table>
+</div>
+</body>
+</html>

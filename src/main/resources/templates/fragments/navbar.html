@@ -25,6 +25,8 @@
                th:if="${session.loggedInUser == null}">Signup</a>
             <a href="/login"
                th:if="${session.loggedInUser == null}">Login</a>
+            <a href="/my-orders"
+               th:if="${session.loggedInUser == null}">My Orders</a>
 
         <!-- Logged in -->
             <a href="/logout"

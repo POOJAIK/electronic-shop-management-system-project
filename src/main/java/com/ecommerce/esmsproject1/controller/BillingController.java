@@ -3,9 +3,11 @@ package com.ecommerce.esmsproject1.controller;
 import com.ecommerce.esmsproject1.entity.Bill;
 import com.ecommerce.esmsproject1.entity.BillItem;
 import com.ecommerce.esmsproject1.entity.Product;
+import com.ecommerce.esmsproject1.entity.User;
 import com.ecommerce.esmsproject1.repository.BillItemRepository;
 import com.ecommerce.esmsproject1.repository.BillRepository;
 import com.ecommerce.esmsproject1.repository.ProductsRepository;
+import com.ecommerce.esmsproject1.repository.UserRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -27,6 +29,9 @@ public class BillingController {
 
     @Autowired
     private ProductsRepository productsRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     //All Bills List
     @GetMapping
@@ -55,6 +60,7 @@ public class BillingController {
                            @RequestParam List<Long> productIds,
                            @RequestParam List<Integer> quantities,
                            @RequestParam String paymentMethod,
+                           @RequestParam(required = false) String customerEmail,
                            RedirectAttributes ra) {
         String error = null;
         boolean anySelected = false;
@@ -89,6 +95,12 @@ public class BillingController {
             error = "Select a valid payment method";
         }
 
+        User customer = null;
+        if (customerEmail != null && !customerEmail.isBlank()) {
+            customer = userRepository.findByEmail(customerEmail.trim());
+            if (customer == null) error = "No account found with this email";
+        }
+
         if (error != null) {
             ra.addFlashAttribute("error", error);
             return "redirect:/admin/billing/create";
@@ -100,6 +112,7 @@ public class BillingController {
         bill.setCustomerName(customerName.trim());
         bill.setPaymentMethod(paymentMethod);
 
+        bill.setUser(customer);
         billRepository.save(bill);
         double total = 0;
 
