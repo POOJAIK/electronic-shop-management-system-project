@@ -6,10 +6,16 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css"/>
     <link rel="stylesheet" href="/css/admin.css"/>
+    <style>
+        @media print {
+            body { background: #fff !important; }
+            .receipt, .receipt * { color: #000 !important; background: #fff !important; }
+        }
+    </style>
 </head>
 <body>
 <!-- Sidebar -->
-<div class="sidebar">
+<div class="sidebar d-print-none">
     <a href="/" class="sidebar-logo">E<span>S</span>MS</a>
     <nav>
         <a href="/admin" class="nav-link-item active">
@@ -34,7 +40,7 @@
 </div>
 
 <!-- Main Content -->
-<div class="main-content">
+<div class="main-content d-print-none">
 
     <div class="page-top">
         <div>
@@ -55,6 +61,7 @@
                 <button type="submit" class="btn btn-danger mb-3">Cancel Bill</button>
             </form>
         </div>
+        <button type="button" class="btn btn-success no-print" onclick="window.print()">Print / Save PDF</button>
         <a href="/admin/billing" class="btn-primary">
             <i class="arrow-left"></i> Back to Bills
         </a>
@@ -148,6 +155,44 @@
             </tfoot>
         </table>
     </div>
+</div>
+
+<div class="receipt d-none d-print-block container">
+    <div class="text-center border-bottom pb-2 mb-2">
+        <h3>Electronic Shop</h3>
+        <div>Bill Receipt</div>
+    </div>
+    <div class="d-flex justify-content-between mb-3">
+        <div>
+            <div th:text="'Customer:' + ${bill.customerName}"></div>
+            <div th:text="'Payment:' + ${bill.paymentMethod ?: 'Not recorded'}"></div>
+        </div>
+        <div class="text-end">
+            <div th:text="'Bill #' + ${bill.id}"></div>
+            <div th:text="${#temporals.format(bill.createdAt, 'dd-MM-yyyy hh:mm a')}"></div>
+        </div>
+    </div>
+    <h4 class="text-center" th:if="${bill.status == 'CANCELLED'}">CANCELLED</h4>
+    <table class="table table-bordered table-sm">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th class="text-end">Price</th>
+                <th class="text-end">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${bill.items}">
+                <td th:text="${item.product.name}"></td>
+                <td th:text="${item.quantity}"></td>
+                <td class="text-end" th:text="${'₹' + #numbers.formatDecimal(item.price / item.quantity, 1, 'COMMA', 0, 'POINT')}"></td>
+                <td class="text-end" th:text="${'₹' + #numbers.formatDecimal(item.price, 1, 'COMMA', 0, 'POINT')}"></td>
+            </tr>
+        </tbody>
+    </table>
+    <h5 class="text-end" th:text="${'Grand Total: ₹' + #numbers.formatDecimal(bill.totalAmount, 1, 'COMMA', 0, 'POINT')}"></h5>
+    <p class="text-center mt-4">Thank you for shopping with us!</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
