@@ -42,8 +42,9 @@ public class AdminController {
 
         // Total revenue
         double totalRevenue = allBills.stream()
-                        .mapToDouble(b -> b.getTotalAmount())
-                        .sum();
+                .filter(b -> !"CANCELLED".equals(b.getStatus()))
+                .mapToDouble(b -> b.getTotalAmount())
+                .sum();
 
         //recent 5 bills
         List<Bill> recentBills = allBills.stream()

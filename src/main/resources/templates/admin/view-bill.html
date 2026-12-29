@@ -8,9 +8,6 @@
     <link rel="stylesheet" href="/css/admin.css"/>
 </head>
 <body>
-
-<div th:replace="~{fragments/navbar :: navbar}"></div>
-
 <!-- Sidebar -->
 <div class="sidebar">
     <a href="/" class="sidebar-logo">E<span>S</span>MS</a>
@@ -37,7 +34,6 @@
 </div>
 
 <!-- Main Content -->
-
 <div class="main-content">
 
     <div class="page-top">
@@ -50,6 +46,14 @@
                        bill.createdAt,'dd-MM-yyyy HH:mm:ss a')}">
                 </span>
             </p>
+            <p style="color:#fff" th:text="'Payment:' + ${bill.paymentMethod ?: 'Not recorded'}"></p>
+            <p style="color:#fff" th:if="${message}" th:text="${message}"></p>
+            <p style="color:#f87171" th:if="${bill.status == 'CANCELLED'}">CANCELLED</p>
+            <form th:if="${bill.status != 'CANCELLED'}"
+                  th:action="@{/admin/billing/cancel/{id}(id=${bill.id})}" method="post"
+                  onsubmit="return confirm('Cancel this bill?')">
+                <button type="submit" class="btn btn-danger mb-3">Cancel Bill</button>
+            </form>
         </div>
         <a href="/admin/billing" class="btn-primary">
             <i class="arrow-left"></i> Back to Bills
