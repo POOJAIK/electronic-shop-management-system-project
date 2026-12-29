@@ -130,6 +130,26 @@ public class BillingController {
         return "redirect:/admin/billing";
     }
 
+    @PostMapping("/cancel/{id}")
+    @Transactional
+    public String cancelBill(@PathVariable Long id, RedirectAttributes ra) {
+        Bill bill = billRepository.findById(id).orElseThrow();
+
+        if ("CANCELLED".equals(bill.getStatus())) {
+            ra.addFlashAttribute("message", "Bill is already cancelled");
+        } else {
+            for (BillItem item : bill.getItems()) {
+                Product product = item.getProduct();
+                product.setStockQty(product.getStockQty() + item.getQuantity());
+                productsRepository.save(product);
+            }
+            bill.setStatus("CANCELLED");
+            billRepository.save(bill);
+            ra.addFlashAttribute("message", "Bill cancelled and stock restored");
+        }
+        return "redirect:/admin/billing/view/" + id;
+    }
+
     //view single bill
     @GetMapping("/view/{id}")
     public String viewBill(@PathVariable Long id, Model model, HttpSession session) {
