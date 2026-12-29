@@ -31,7 +31,6 @@
             <form th:action="@{/admin/billing/save}" method="post">
                 <label class="form-label">Customer Name</label>
                 <input type="text" name="customerName" class="form-control" required/>
-
                 <label class="form-label">Payment Method</label>
                 <select name="paymentMethod" class="form-control" required>
                     <option value="">Select Payment Method</option>
@@ -71,17 +70,6 @@
             </form>
         </div>
     </div>
-
-    <script>
-    function updateTotal() {
-        let total = 0;
-        document.querySelectorAll('input[name="quantities"]').forEach(input => {
-          total += Number(input.value) * Number(input.dataset.price);
-        });
-        document.getElementById('total').textContent = total.toLocalString('en-IN');
-    }
-    document.addEventListener('input', updateTotal);
-    updateTotal();
-    </script>
+<script src="/js/create-bill.js"></script>
 </body>
 </html>
