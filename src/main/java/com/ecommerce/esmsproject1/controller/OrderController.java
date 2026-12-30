@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 @Controller
-@RequestMapping("/my-oders")
+@RequestMapping("/my-orders")
 public class OrderController {
 
     private final BillRepository billRepository;
